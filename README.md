@@ -1,6 +1,6 @@
 # Meridian · v0.7.0
 
-Meridian is a local portfolio tool for working with holdings and exposure.
+Meridian is a local portfolio tool for working with Financial Portfolio holdings and exposure.
 
 ## Running from this repository
 
