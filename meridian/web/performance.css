@@ -1,0 +1,69 @@
+.performance{--curve:#008474;margin-bottom:18px}
+.performance.falling{--curve:#ba503e}
+.trend-options,.trend-head,.day-reading,.day-steps,.periods,.trend-stats,.trend-change{display:flex;align-items:center;gap:12px}
+.trend-options,.trend-head,.day-reading{flex-wrap:wrap}
+.trend-options{padding-bottom:17px;border-bottom:1px solid var(--line)}
+.trend-options select{width:auto;max-width:100%;margin:0;padding:8px 34px 8px 10px}
+.trend-options .tabs button{min-height:31px;padding-inline:17px}
+.trend-head{justify-content:space-between;margin:20px 0 5px}
+.trend-head h2{font-size:15px;letter-spacing:0;color:var(--secondary);overflow-wrap:anywhere}
+.trend-value{line-height:1.24;letter-spacing:-1.7px;font-size:clamp(32px,3vw,45px);font-weight:650;overflow-wrap:anywhere}
+.trend-change{gap:6px;font-size:14px;color:var(--secondary);flex-wrap:wrap}
+.trend-change strong{color:var(--curve)}
+.chart-range{font-size:13px;color:var(--secondary)}
+.periods{gap:4px}
+.periods button{border:none;color:var(--secondary);padding:8px 12px;font-size:13px}
+.periods [aria-pressed=true]{background:var(--nav);color:white}
+#trend-plot{position:relative;height:clamp(245px,33vh,410px);cursor:crosshair;touch-action:pan-y;outline-offset:3px}
+#trend-plot:focus-visible{outline:2px solid var(--teal)}
+#trend-plot svg{display:block;font-size:12px;fill:var(--secondary);overflow:visible}
+#trend-plot .guide{stroke:#dde7e9;stroke-dasharray:3 4}
+.trend-tip{position:absolute;color:white;background:var(--nav);padding:8px 13px;border-radius:9px;pointer-events:none;box-shadow:0 4px 14px #12333c22}
+.trend-tip small{display:block;color:#cce1e4;font-size:12px}
+.day-reading{border-top:1px solid var(--line);padding-top:16px;margin-top:15px}
+.day-steps{gap:6px}
+.day-steps button{width:33px;height:33px;padding:0;font-size:21px}
+#point-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;flex:1}
+#point-info span{color:var(--secondary);font-size:13px}
+.trend-hint{color:var(--secondary);margin-top:12px;font-size:13px}
+.trend-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.trend-stats div+div{border-left:1px solid var(--line);padding-left:22px}
+.trend-stats strong{display:block;font-size:clamp(15px,1.5vw,22px);overflow-wrap:anywhere}
+.trend-empty{min-height:215px}
+.trend-empty .icon{width:35px;height:35px;color:var(--teal)}
+.trend-caption button{font-size:13px}
+.capture-state{border-left:1px solid var(--line);padding-left:10px}
+.snapshot-basics{align-items:end}
+.draft-total{display:grid;text-align:right}
+.draft-total b{font-size:21px}
+.advanced,.review-accounts{border-top:1px solid var(--line);padding-top:13px;margin-top:16px}
+#modal summary{cursor:pointer;color:var(--teal);font-size:14px;font-weight:600}
+#modal details[open]>summary{margin-bottom:12px}
+#modal .fund[hidden]{display:none}
+@media(max-width:990px){
+  nav{flex-wrap:wrap}
+}
+@media(max-width:760px){
+  nav{display:flex;justify-content:flex-start;overflow:auto;flex-wrap:nowrap}
+  nav button{white-space:nowrap;padding-inline:8px}
+  .trend-head{gap:9px}
+  .trend-options .tabs{width:100%}
+  .trend-options .tabs button{flex:1;padding-inline:6px}
+  .trend-options select{width:100%}
+  .periods{width:100%;gap:1px;margin:5px 0}
+  .periods button{flex:1;padding:7px 4px}
+  .day-reading{gap:7px}
+  .day-reading .link{width:100%;justify-content:flex-end;font-size:13px}
+  .trend-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trend-stats div:nth-child(3){padding:0;border:0}
+  .trend-stats div+div{padding-left:12px}
+  .performance{padding:14px}
+  #trend-plot svg{font-size:11px}
+  .snapshot-basics{grid-template-columns:1.2fr 1fr}
+  .draft-total b{font-size:16px}
+  .capture-state{padding-left:0;border:0}
+  #sync-options label{min-width:0}
+}
+@media(max-width:480px){
+  nav button{font-size:12px;padding:9px 5px}
+}

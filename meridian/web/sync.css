@@ -1,0 +1,44 @@
+#sync-bar{background:white;border:1px solid var(--line);border-radius:13px;margin:-3px 0 20px;box-shadow:0 2px 4px #15313703}
+.sync-line,.sync-info,.sync-buttons,.sync-head,#sync-options label{display:flex;align-items:center;gap:12px}
+.sync-line{padding:14px 19px;justify-content:space-between;flex-wrap:wrap}
+.sync-info>svg{flex:none;color:var(--teal)}
+.sync-head{flex-wrap:wrap;gap:5px 12px;font-size:14px}
+.sync-head span{color:var(--secondary);font-size:12px}
+.sync-info .sub{margin-top:2px}
+.sync-buttons{gap:9px 16px;flex-wrap:wrap}
+.sync-buttons button{padding:8px 12px;font-size:13px}
+.sync-buttons .link{padding-inline:0}
+[data-sync=run]{background:var(--mist);border-color:transparent;color:#006457}
+[data-sync=run]:hover{background:#cbede4}
+.sync-warning{padding:9px 19px;color:#834308;background:#fff3de;border-radius:0 0 13px 13px;font-size:13px}
+#sync-options{width:min(610px,95vw)}
+#sync-options .caption{margin:7px 0 13px}
+#sync-options h3:not(:first-child){margin-top:23px}
+.sync-group{border-radius:12px;background:white;padding:0 15px}
+.sync-group>label+label,.choice+.choice{border-top:1px solid var(--line)}
+#sync-options label{font-size:14px;cursor:pointer;padding:14px 0}
+#sync-options label span{flex:1;overflow-wrap:anywhere}
+#sync-options small{display:block;font-weight:400;margin-top:2px}
+#sync-options input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--teal);margin:0}
+#sync-options input[type=time]{width:auto;margin:0}
+#sync-options input:disabled{opacity:.55}
+.choice .sub,.sync-alert{margin:-6px 0 0 29px;padding-bottom:13px;font-size:12px}
+.sync-alert{color:var(--warn)}
+#sync-options .error:empty{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .running .sync-info svg{animation:refresh 1.2s linear infinite}
+  @keyframes refresh{to{transform:rotate(360deg)}}
+}
+@media(max-width:680px){
+  .sync-line{padding:13px}
+  .sync-buttons{width:100%;justify-content:space-between}
+  .sync-buttons button{font-size:12px}
+  .sync-buttons [data-sync=show]{width:100%}
+  .sync-info .sub{font-size:12px}
+  .sync-info{align-items:flex-start}
+  .sync-head{gap:1px 8px}
+  #sync-options label{font-size:13px;gap:8px;flex-wrap:wrap}
+  #sync-options label b{overflow-wrap:anywhere}
+  #sync-options input[type=time]{min-width:92px;width:115px}
+  header .actions{flex-wrap:wrap}
+}

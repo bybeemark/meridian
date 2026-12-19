@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian · Portfolio</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/sync.css">
+<link rel="stylesheet" href="/performance.css">
+<link rel="stylesheet" href="/finn.css">
+<link rel="stylesheet" href="/research.css">
+<script defer src="/app.js"></script>
+<script defer src="/scenarios.js"></script>
+<script defer src="/sync.js"></script>
+<script defer src="/performance.js"></script>
+<script defer src="/finn.js"></script>
+<script defer src="/research.js"></script>
+</head>
+<body>
+<aside>
+  <div class="logo">
+    <svg viewBox="0 0 44 44" width="39" height="39" fill="none" aria-hidden="true">
+      <circle cx="22" cy="22" r="19" stroke="currentColor" stroke-width="1.5"/>
+      <ellipse cx="22" cy="22" rx="9" ry="19" stroke="currentColor" stroke-width="1.5" transform="rotate(32 22 22)"/>
+      <path d="M5 14Q22 29 39 30M3 23Q20 32 32 38M12 6Q28 17 41 21" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="30" cy="10" r="4" fill="currentColor" stroke="#112935" stroke-width="2"/>
+    </svg>Meridian
+  </div>
+  <nav aria-label="Main">
+    <button data-go="overview">Overview</button>
+    <button data-go="performance">Performance</button>
+    <button data-go="accounts">Accounts</button>
+    <button data-go="history">History</button>
+    <button data-go="finn">FINN</button>
+  </nav>
+  <footer><span class="light"></span>Local workspace<small>SQLite · v0.7.0</small></footer>
+</aside>
+<main>
+  <div id="demo" hidden></div>
+  <header>
+    <div><h1 id="heading">Portfolio overview</h1><div id="dateline"></div></div>
+    <div class="actions"><button data-act="import">Import CSV</button><button data-act="scenario" disabled>What if</button><button class="primary" data-act="new">New snapshot</button></div>
+  </header>
+  <section id="sync-bar" aria-label="Portfolio sync" hidden></section>
+  <div id="message" role="status"></div>
+  <section id="content" aria-live="polite">Loading local history…</section>
+</main>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<dialog id="sync-options" aria-labelledby="sync-title"></dialog>
+<dialog id="confirm-delete" aria-labelledby="delete-title">
+  <div class="pad">
+    <h2 id="delete-title">Delete saved snapshot?</h2>
+    <p id="delete-info" class="detail"></p>
+    <p class="caption">This permanently removes the selected record from local history. Any unsaved edits will be lost. Your financial accounts are unaffected.</p>
+  </div>
+  <div class="end"><button data-act="keep" autofocus>Keep snapshot</button><button data-act="confirm-delete" class="danger">Delete permanently</button></div>
+</dialog>
+</body></html>

@@ -1,0 +1,50 @@
+.finn-nav .tabs{flex-wrap:wrap;gap:3px;background:#e8eff0}
+.finn-nav .tabs button{padding:8px 11px}
+.desk,.stock-desk{overflow-wrap:anywhere}
+.desk a,.stock-desk a{color:var(--teal);text-underline-offset:3px}
+.desk-hero{background:linear-gradient(115deg,#102b37,#12454b);padding:26px 30px;color:white;border-radius:18px}
+.desk-hero small{color:#a1e5d8;letter-spacing:.07em}
+.desk-hero button{color:var(--ink);background:#9cecd5;border:0}
+.desk-hero button:hover{background:#c8f9ea}
+.desk-hero h2{font:normal clamp(24px,2.6vw,37px)/1.24 Georgia,serif;margin:14px 0}
+.desk-hero p{color:#d3ebed;font-size:14px}
+.desk-hero #job-text:not(:empty){margin-top:15px;color:#9cecd5}
+.desk .between{gap:9px;flex-wrap:wrap}
+.desk h3:not(:first-child),.desk label:not(.tick),.desk .fields{margin-top:13px}
+.desk label{display:block;color:var(--secondary);font-size:14px}
+.desk .tick{display:flex;align-items:start;gap:10px;margin:13px 0}
+.desk .tick input{width:auto;flex:none;margin:5px 0;accent-color:var(--teal)}
+.desk .stats,.stock-desk .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:16px;margin-top:19px;border-top:1px solid #95b1be55;padding-top:16px}
+.stats strong{display:block;letter-spacing:-.025em;font-size:clamp(17px,1.55vw,23px)}
+.stock-desk .stats strong{font-size:16px}
+.stock-desk .stats{margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.quota{margin:16px 0;font-size:14px}
+.quota .track{height:7px;margin-top:8px}
+.quota.warm .track span{background:#bf7222}
+.desk .up,.stock-desk .up{color:var(--teal)}
+.desk .down,.stock-desk .down{color:#a44726}
+.desk .prose,.stock-desk .prose,.finn-answer p{white-space:pre-wrap;line-height:1.6;margin:11px 0}
+.desk .desk-form,.stock-desk .desk-form{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:16px 0}
+.desk-form>*:not(button){flex:1 1 145px;margin:0;min-width:0}
+.desk-form#pin input[name=note]{flex-grow:4}
+.desk-form#pin .pin-extra{flex:1 1 100%;margin:0}
+.pin-extra .fields{margin-top:12px}
+.desk td,.stock-desk td{white-space:nowrap;font-size:14px}
+.desk .market-list{max-height:520px;overflow:auto}
+.desk .market-list .table{overflow:visible}
+.desk details{border-top:1px solid var(--line);padding-top:14px;margin:16px 0}
+.desk summary{font-size:14px;cursor:pointer;font-weight:600}
+.desk .pin-row{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.desk .context-holding{margin-bottom:12px}
+.desk .note{margin:6px 0}
+#groq-card:empty{display:none}
+.desk .panel,.desk .grid,.desk-form,.desk-hero,.desk .stack,.desk .fields,.stock-desk .panel{min-width:0}
+.desk .fields{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+@media(max-width:720px){
+ .finn-nav .tabs button{font-size:12px;flex-grow:1;padding:6px 8px}
+ .desk-hero{padding:18px}
+ .desk .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .desk .market-list .table{overflow:auto}
+ .desk .pin-row{grid-template-columns:1fr auto}
+ .desk .pin-row button:first-child{grid-column:1/-1;justify-self:start}
+}

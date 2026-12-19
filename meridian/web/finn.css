@@ -1,0 +1,54 @@
+.finn-nav,.finn-scope,.quick-finn,#ask-finn{display:flex;align-items:center;gap:10px}
+.finn-nav{justify-content:space-between;margin:0 0 16px;flex-wrap:wrap}
+.finn-layout{grid-template-columns:minmax(0,1.95fr) minmax(265px,1fr)}
+.finn-chat,.finn-context{overflow-wrap:anywhere}
+.finn-bar{margin-bottom:20px}
+.finn-star{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#123640;color:#78ebc8}
+.finn-star .icon{width:26px;height:26px}
+.finn-scope{padding-block:12px;border-block:1px solid var(--line);justify-content:space-between;font-size:14px}
+.finn-scope select{width:auto;margin:0;max-width:75%;padding:7px 12px}
+#finn-log{min-height:215px;max-height:clamp(310px,42vh,520px);overflow-y:auto;padding:16px 6px 10px 0;scrollbar-width:thin;scrollbar-color:#bfd4d6 transparent}
+.finn-start{padding:30px 16px 22px 0;max-width:490px}
+.finn-start h2{font:normal 26px/1.2 Georgia,serif}
+.finn-start p{margin:11px 0 17px;color:var(--secondary)}
+.finn-turn+.finn-turn{margin-top:26px}
+.finn-question{margin:0 0 12px auto;background:#e1f5ef;border-radius:15px 15px 3px 15px;padding:9px 14px;width:fit-content;max-width:90%;color:#075b51;white-space:pre-wrap}
+.finn-answer h3{font-size:18px;margin:5px 0 8px}
+.finn-answer .table{margin:0}
+.finn-answer .caption{margin-top:8px}
+.finn-answer small{color:var(--teal)}
+.finn-error{color:var(--warn);font-size:14px;padding:10px 0}
+.quick-finn{gap:6px;flex-wrap:wrap;margin:12px 0;font-size:13px;color:var(--secondary)}
+.quick-finn span{margin-right:4px}
+.quick-finn button{padding:5px 10px;font-weight:500;font-size:13px;border-radius:16px;color:var(--teal)}
+#ask-finn{border:1px solid #a9bec3;border-radius:14px;padding:10px;align-items:flex-end}
+#ask-finn:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px #d5f3ed}
+#ask-finn textarea{line-height:1.5;resize:vertical;border:none;margin:0;padding:4px;outline:0;box-shadow:none;max-height:150px}
+#ask-finn button{padding:9px 13px;flex:none;white-space:nowrap}
+.finn-answer td:not(:first-child),.finn-answer th:not(:first-child){text-align:right}
+.finn-privacy{font-size:12px;margin-top:9px}
+#finn-setup{margin:12px 0 0;font-size:13px;overflow-wrap:anywhere}
+#finn-setup[hidden]{display:none}
+.finn-context .row{color:var(--teal);font-size:12px;letter-spacing:1px;font-weight:650}
+.finn-context h2{margin:18px 0 3px;font-size:16px}
+.finn-total{font-size:clamp(24px,2.45vw,36px);letter-spacing:-1px;font-weight:650;line-height:1.25}
+.context-holding{margin-top:15px;font-size:14px}
+.context-holding .track{margin:7px 0 0}
+.finn-context button{margin-top:20px}
+.finn-tips h3{margin-bottom:10px}
+.finn-tips button{justify-content:space-between;width:100%;border:none;text-align:left;padding:10px 0;font-weight:500;color:var(--teal)}
+.finn-tips button+button{border-top:1px solid var(--line);border-radius:0}
+.finn-tips .icon{width:15px}
+@media(max-width:990px){.finn-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){
+  .finn-nav .badge{font-size:11px}
+  .finn-star{width:34px;height:34px}
+  .finn-bar small{font-size:11px}
+  .finn-bar .link{font-size:12px;flex-shrink:0}
+  .finn-start h2{font-size:23px}
+  .finn-start{padding:12px 0}
+  .quick-finn span{width:100%}
+  .finn-answer th,.finn-answer td{font-size:12px;padding:7px 4px}
+  #ask-finn button .icon{display:none}
+  #ask-finn textarea{font-size:16px}
+}
