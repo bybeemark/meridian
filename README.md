@@ -1,5 +1,17 @@
 # Meridian · v0.7.0
 
+Meridian is a local portfolio tool for working with holdings and exposure.
+
+## Running from this repository
+
+With Python 3.14, open a terminal in the project root. Create and activate a virtual environment, then install the dependency with `python -m pip install -r requirements.txt`.
+
+Start the local app with `python -m meridian`. To preview the included sample CSV without saving it, run `python -m meridian legacy/sample.csv`.
+
+Keep local databases, holdings, and credentials private. Optional integrations require separate configuration; do not commit `.env.local` or database files.
+
+The upgrade instructions below refer to an older local bundle, not setup from this repository.
+
 ## Upgrade from v0.6.2
 
 Save the bundle in Downloads, stop the old server with Ctrl+C and open PowerShell in your existing Meridian Git folder. No additional packages are needed for this update.
