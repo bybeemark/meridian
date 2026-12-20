@@ -2,6 +2,35 @@
 
 Meridian is a personal investment dashboard that brings holdings from multiple brokerages into one view. **FINN** is its built-in AI assistant for exploring portfolio questions and reviewing investment ideas.
 
+## Application Preview
+
+![Meridian Dashboard](Meridian_screenshots/dashboard.png.png)
+
+<details>
+<summary><strong>Explore More Features</strong></summary>
+
+### FINN — Portfolio Analysis
+
+Review investment concentration, portfolio changes, and potential risks across multiple accounts.
+
+![FINN Portfolio Review](Meridian_screenshots/finn.png.png)
+
+### Performance Tracking
+
+Visualize historical portfolio values across individual holdings, accounts, and customizable time periods.
+
+![Performance Dashboard](Meridian_screenshots/performance.png.png)
+
+### What-If Calculator
+
+Simulate portfolio rebalancing, stock price changes, and long-term investment growth.
+
+![What-If Calculator](Meridian_screenshots/scenarios.png.png)
+
+</details>
+
+---
+
 ## Why I Built It
 
 I had investments spread across multiple investing platforms, including Fidelity and Robinhood. Each app could tell me what I owned there, but answering a simple question like “How much of my money is tied to one company?” meant switching between apps and doing the math myself.
