@@ -47,7 +47,7 @@ I built Meridian so I could see where I stand across accounts, understand how di
 
 - **Investment Exposure Analysis** – See direct stock positions alongside exposure through funds. Meridian will flag gaps when fund holdings are incomplete.
 
-- **Performance Tracking** – Save snapshots manually or automatically after a set date. This allows the user to track progress over time. Explore balances sorted by portfolio, account, or individual holding. 
+- **Performance Tracking** – View balance history across all accounts, a single account, or an individual holding. Confirm deposits and withdrawals between snapshots to estimate returns separately from balance changes.
 
 - **What-If Calculator** – This features allows you yo model a rebalance in your portfolio, change a stock price, or project growth with recurring contributions.
 
@@ -207,7 +207,7 @@ Press `Ctrl + C` in the terminal to stop the server.
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The current test suite contains 80 automated tests.
+The Python test suite contains 89 automated tests.
 
 Tests use fictional data and simulated provider responses. They do not verify live brokerage or AI connections.
 

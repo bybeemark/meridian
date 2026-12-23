@@ -41,6 +41,12 @@ CREATE TABLE IF NOT EXISTS positions (
 );
 CREATE INDEX IF NOT EXISTS snapshot_accounts ON accounts(snapshot_id);
 CREATE INDEX IF NOT EXISTS account_positions ON positions(account_id);
+CREATE TABLE IF NOT EXISTS account_flows (
+    previous_id INTEGER NOT NULL REFERENCES reviews(snapshot_id) ON DELETE CASCADE,
+    snapshot_id INTEGER NOT NULL REFERENCES reviews(snapshot_id) ON DELETE CASCADE,
+    amounts TEXT NOT NULL,
+    PRIMARY KEY(previous_id, snapshot_id)
+);
 CREATE TABLE IF NOT EXISTS edited_imports (
     snapshot_id INTEGER PRIMARY KEY REFERENCES reviews(snapshot_id) ON DELETE CASCADE,
     original_fingerprint TEXT NOT NULL UNIQUE
@@ -93,6 +99,9 @@ def insert(db, row):
         ORDER BY coalesce(r.valued_on,substr(s.saved_at_utc,1,10)) DESC,
         s.saved_at_utc DESC,s.id DESC LIMIT 1""", (day,)).fetchone()
     sid = db.execute("INSERT INTO snapshots(saved_at_utc) VALUES (?)", (row["saved"],)).lastrowid
+    # A backdated entry splits a previously confirmed cash-flow interval.
+    if previous:
+        db.execute("DELETE FROM account_flows WHERE previous_id=?", (previous[0],))
     db.execute("INSERT INTO reviews VALUES (?,?,?,?,?,?,?)",
                (sid, key, row["date"], row["origin"], row["limit"], row["flow"],
                 previous[0] if previous else None))
@@ -171,6 +180,8 @@ def change_snapshot(db, sid, data, operation):
                        (key, row["date"], row["limit"], row["origin"], row["flow"], sid))
         else:
             raise ValueError("Unsupported snapshot action.")
+        # Account order, membership and interval dates can all change on an edit.
+        db.execute("DELETE FROM account_flows WHERE previous_id=? OR snapshot_id=?", (sid,sid))
         db.execute("DELETE FROM positions WHERE account_id IN (SELECT id FROM accounts WHERE snapshot_id=?)", (sid,))
         db.execute("DELETE FROM accounts WHERE snapshot_id=?", (sid,))
         if operation == "DELETE":

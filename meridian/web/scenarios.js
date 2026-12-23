@@ -107,7 +107,7 @@ function openCalculator(snapshot) {
     const run=sequence;
     submit.disabled=true;
     try{
-      const data=await api('scenario',{...values(),mode,id:snapshot.id,version:snapshot.version,demo:state.demo});
+      const data=await api('scenario',{...values(),mode,id:snapshot.id,version:snapshot.version,demo:state.demo,scopeIndex:snapshot.scopeIndex});
       if(run!==sequence || !form.isConnected || !modal.open) return;
       out.innerHTML=mode==='growth'?growthResult(data):allocationResult(snapshot,data);
       out.scrollIntoView({block:'nearest',behavior:'smooth'});

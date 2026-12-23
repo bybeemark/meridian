@@ -175,7 +175,9 @@ class Workspace(unittest.TestCase):
 
     def test_rate_limit_stops_quote_downloads(self):
         from urllib.error import HTTPError
-        with patch.object(market,"yahoo",side_effect=HTTPError("example",429,"limit",{},None)) as get:
+        limit=HTTPError("example",429,"limit",{},None)
+        self.addCleanup(limit.close)
+        with patch.object(market,"yahoo",side_effect=limit) as get:
             warnings=[]
             charts,_=market.quotes(self.folder,["SPY","AAA","BBB"],self.end,lambda _:None,warnings)
         self.assertEqual(get.call_count,1)

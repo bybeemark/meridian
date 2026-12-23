@@ -33,7 +33,7 @@
     <button data-go="history">History</button>
     <button data-go="finn">FINN</button>
   </nav>
-  <footer><span class="light"></span>Local workspace<small>SQLite · v0.7.0</small></footer>
+  <footer><span class="light"></span>Local workspace<small>SQLite · v0.8.0</small></footer>
 </aside>
 <main>
   <div id="demo" hidden></div>
@@ -42,6 +42,7 @@
     <div class="actions"><button data-act="import">Import CSV</button><button data-act="scenario" disabled>What if</button><button class="primary" data-act="new">New snapshot</button></div>
   </header>
   <section id="sync-bar" aria-label="Portfolio sync" hidden></section>
+  <section id="account-switch" aria-label="Filter portfolio by account" hidden></section>
   <div id="message" role="status"></div>
   <section id="content" aria-live="polite">Loading local history…</section>
 </main>
@@ -51,7 +52,7 @@
   <div class="pad">
     <h2 id="delete-title">Delete saved snapshot?</h2>
     <p id="delete-info" class="detail"></p>
-    <p class="caption">This permanently removes the selected record from local history. Any unsaved edits will be lost. Your financial accounts are unaffected.</p>
+    <p class="caption">This permanently removes the selected snapshot for all its accounts, including adjoining cash flow notes. Any unsaved edits will be lost. Your financial accounts are unaffected.</p>
   </div>
   <div class="end"><button data-act="keep" autofocus>Keep snapshot</button><button data-act="confirm-delete" class="danger">Delete permanently</button></div>
 </dialog>

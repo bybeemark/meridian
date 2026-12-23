@@ -9,6 +9,7 @@ from pathlib import Path
 from . import broker, schedule
 from .history import Conflict, connect, insert, timeline
 from .review import review
+from .progress import decorate
 
 SECTOR_GROUPS = json.loads(Path(__file__).with_name("stock_sectors.json").read_text(encoding="utf-8"))
 SECTORS = {ticker: sector for sector, symbols in SECTOR_GROUPS.items() for ticker in symbols.split()}
@@ -41,8 +42,9 @@ def latest(db):
     state = read(db)
     preview = state["preview"]
     if preview:
-        preview["report"] = review(preview)
+        preview = decorate(preview)
     return dict(settings=state["settings"], revision=state["revision"], preview=preview,
+                observations=state.get("observations", []),
                 capture=capture_status(db, state),
                 catalog=state["catalog"], busy=busy(state, now()), error=state["error"],
                 attempted=state["attempted"], mode=state.get("mode"), lastDaily=state["lastDaily"])
@@ -71,6 +73,7 @@ def configure(path, data, scheduler=schedule.configure):
         if (old["at"], old["daily"]) != (settings["at"], settings["daily"]):
             state["lastDaily"] = None
         if set(settings["excluded"]) != set(old["excluded"]):
+            state.pop("observations", None)
             # Never show an excluded account in the current portfolio after opt-out.
             state.update(preview=None, error="Account selection changed. Sync to refresh.")
             for meta in state["catalog"]:
@@ -81,6 +84,7 @@ def configure(path, data, scheduler=schedule.configure):
                 elif meta["status"] == "excluded":
                     meta["status"] = "pending"
         if settings["autoCapture"] != old["autoCapture"]:
+            state.pop("observations", None)
             state.pop("skipReason", None)
         state["settings"] = settings
         state.pop("lease", None)
@@ -122,8 +126,8 @@ def capture(db, state, stamp):
     """Called under the sync's write lock. Deleted points leave a day marker."""
     preview = state["preview"]
     day = stamp.date().isoformat()
-    if not state["settings"]["autoCapture"] or db.execute(
-            "SELECT 1 FROM daily_captures WHERE local_day=?", (day,)).fetchone():
+    existing = db.execute("SELECT snapshot_id FROM daily_captures WHERE local_day=?", (day,)).fetchone()
+    if not state["settings"]["autoCapture"] or (existing and existing[0] is None):
         return None
     if not preview:
         return "No funded accounts selected."
@@ -144,6 +148,16 @@ def capture(db, state, stamp):
         values = sum(p["value"] for p in account["positions"])
         if values + (account["cash"] or 0) != totals[account["name"]]:
             return "Holdings and cash differ from the broker total. Check Sync settings."
+    # Keep only today's verified balance readings, separate from snapshot history.
+    # Broker prices may lag even when Meridian has just retrieved them.
+    readings = [item for item in state.get("observations", []) if item["date"] == day]
+    balances = [dict(name=a["name"], type=a["type"], assets=totals[a["name"]])
+                for a in preview["accounts"]]
+    if not readings or readings[-1]["balances"] != balances:
+        readings.append(dict(date=day, saved=stamp.isoformat(), balances=balances))
+    state["observations"] = readings[-180:]
+    if existing:
+        return None
     row = dict(preview, origin="automatic", saved=stamp.astimezone(timezone.utc).isoformat())
     sid = insert(db, row)
     if sid is not None:

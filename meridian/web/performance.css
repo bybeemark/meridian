@@ -67,3 +67,43 @@
 @media(max-width:480px){
   nav button{font-size:12px;padding:9px 5px}
 }
+#account-switch:not([hidden]),.scope-tabs,.chart-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+#account-switch:not([hidden]){margin:0 0 18px;justify-content:space-between}
+.scope-tabs{gap:6px;max-width:100%}
+.scope-tabs button{padding:8px 14px;overflow-wrap:anywhere;max-width:100%;font-size:14px}
+.scope-tabs [aria-pressed=true]{background:#164450;color:#fff;border-color:#164450}
+#performance-card{min-width:0}
+#performance-card .performance{margin:0}
+#performance-card #trend-plot{height:clamp(178px,25vh,290px)}
+.performance h2{font-size:16px;color:var(--secondary)}
+.performance .trend-head{margin:12px 0 0}
+.performance .day-reading{margin-top:8px;padding-top:10px}
+.performance .totals{margin-top:16px}
+.chart-foot{margin-top:10px;color:var(--secondary);font-size:13px;justify-content:space-between}
+.chart-foot button,#point-open{font-size:13px}
+#point-open[hidden]{display:none}
+.pulse{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.pulse-cell{text-align:left;background:var(--light);padding:11px 10px;display:block;border:0}
+.pulse-cell small{display:block;font-weight:400;font-size:12px}
+.pulse-cell strong{display:block;font-size:clamp(14px,1.19vw,20px);letter-spacing:-.3px;overflow-wrap:anywhere}
+.chart-empty{padding:24px 18px;background:var(--light);border-radius:12px;margin-top:14px}
+.chart-empty p{font-size:14px;color:var(--secondary);margin-top:5px}
+.trend-options{justify-content:space-between;border:none}
+.trend-options label{display:flex;align-items:center;gap:8px;max-width:100%}
+.flow-line{display:grid;gap:7px;border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+.flow-line label{overflow-wrap:anywhere}
+#zero-flows{margin-top:10px}
+@media(max-width:1200px){
+ .pulse{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .periods button{padding-inline:9px}
+}
+@media(max-width:680px){
+ #account-switch:not([hidden]){margin-bottom:12px;gap:6px}
+ .scope-tabs button{padding:7px 10px;font-size:12px;flex:auto}
+ .periods button{padding:6px 3px}
+ .plot-tabs button{padding:5px 7px}
+ .performance h2{font-size:14px}
+ #performance-card #trend-plot{height:190px}
+ .chart-foot{gap:4px}
+ .flow-line .fields{grid-template-columns:1fr}
+}

@@ -3,9 +3,10 @@
 // Conversations stay in this tab. A different source/version starts a new thread.
 let finnThread;
 function drawFinn(s,source){
-  const key=JSON.stringify([s.origin,s.id,s.version,s.saved]);
+  const key=JSON.stringify([s.origin,s.id,s.version,s.saved,s.scopeIndex]);
   if(finnThread?.key!==key) finnThread={key,account:(i=>i<0?'':String(i))(s.accounts.findIndex(a=>/robinhood/i.test(a.name)&&!/roth|ira|digital|crypto/i.test(a.name+' '+a.type))),messages:[],draft:'',busy:false,review:false};
   const t=finnThread, host=$('#content');
+  if(s.scopeIndex!=null)t.account='0';
   host.innerHTML=`<div class="finn-nav"><div class="tabs">
       <button id="ask-tab" class="${t.review?'':'active'}" aria-pressed="${!t.review}">Ask FINN</button>
       <button id="review-tab" class="${t.review?'active':''}" aria-pressed="${t.review}">Portfolio review</button>
@@ -13,7 +14,14 @@ function drawFinn(s,source){
   $('#ask-tab').onclick=()=>{t.review=false;t.extra='';drawFinn(s,source);};
   $('#review-tab').onclick=()=>{t.review=true;t.extra='';drawFinn(s,source);};
   researchTabs(t,s,source);
-  if(t.extra){showDesk(t.extra);return;}
+  if(t.extra){
+    if(t.extra==='weekly'&&s.scopeIndex!=null&&!state.demo&&(!/robinhood/i.test(s.accounts[0].name)||
+        /roth|ira|digital|crypto|retire|401k/i.test(s.accounts[0].name+' '+s.accounts[0].type))){
+      $('#finn-body').innerHTML='<p class="note">Weekly research covers Robinhood stocks only. Choose All accounts or Robinhood above. Portfolio review uses your selected account.</p>';
+      return;
+    }
+    showDesk(t.extra);return;
+  }
   if(t.review){$('#finn-body').innerHTML=fullReview(s)+source;return;}
   const stamp=state.demo?'Fictional example':s.origin==='sync'?'Synced '+localStamp(s.saved):'Snapshot #'+s.id+' · '+pretty(when(s));
   const selected=t.account===''?null:s.accounts[Number(t.account)];
@@ -35,7 +43,7 @@ function drawFinn(s,source){
         <div><h2>Ask FINN</h2><small id="model-status">Checking local setup…</small></div>
       </div><button class="link" id="clear-finn">Clear chat</button></div>
       <div class="finn-scope"><label for="finn-account">Account</label>
-        <select id="finn-account"><option value="">All accounts</option>${s.accounts.map((a,i)=>`<option value="${i}">${e(a.name)}</option>`).join('')}</select>
+        <select id="finn-account">${s.scopeIndex==null?'<option value="">All accounts</option>':''}${s.accounts.map((a,i)=>`<option value="${i}">${e(a.name)}</option>`).join('')}</select>
       </div>
       <div id="finn-log" role="log" aria-label="FINN questions and answers" tabindex="0"></div>
       <div class="quick-finn"><span>Free lookups</span><button data-quick="holdings">Holdings</button>
@@ -119,7 +127,7 @@ function drawFinn(s,source){
     if(!quick) input.value=t.draft='';
     t.busy=true;render();
     try{
-      item.answer=await api('finn',{id:s.id,version:s.version,demo:state.demo,
+      item.answer=await api('finn',{id:s.id,version:s.version,demo:state.demo,scopeIndex:s.scopeIndex,
         account:t.account===''?null:Number(t.account),...(quick?{quick}:{question,history:t.history?t.messages.slice(0,-1).filter(m=>!m.local&&!m.answer?.local&&!m.error).slice(-2).flatMap(m=>[m.question,...(m.answer?.title==='Investment education'?m.answer.paragraphs:[])]):[]})});
     }catch(err){item.error=err.message;}
     finally{

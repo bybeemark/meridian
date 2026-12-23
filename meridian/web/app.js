@@ -68,6 +68,7 @@ async function refreshRows(showDemo=false, selected=null){
       }
     }
   }
+  if(state.demo!==showDemo){accountKey='';trend.holding='';trend.mode='balance';}
   state.demo = showDemo;
   state.rows = showDemo ? (await api('demo')).rows : result.rows;
   state.idx = selected ? state.rows.findIndex(s=>s.id===selected) : state.rows.length-1;
@@ -82,42 +83,44 @@ async function load(showDemo=false, selected=null, keepPage=false){
   draw();
 }
 
-function chart(rows){
-  if(!rows.length) return '<div class="note">Save your first snapshot to start tracking changes.</div>';
-  if(rows.length<2) return '<div class="note">Save another snapshot to see balance changes over time.</div>';
-  const vals = rows.map(s=>s.report.assets/100);
-  const lo = Math.min(...vals), hi = Math.max(...vals);
-  const span = hi-lo || Math.max(hi*.04,10);
-  const low = Math.max(0,lo-span*.14), high=hi+span*.15;
-  const x = i=> 78 + i/(rows.length-1)*534;
-  const y = v=> 12+(high-v)/(high-low)*129;
-  const path = vals.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
-  const grid = [0,1,2,3].map(i=>{
-    const v=low+(high-low)*i/3, h=y(v);
-    return `<path d="M78 ${h} H612" stroke="#e1e9eb" stroke-dasharray="4 4"/>
-       <text x="65" y="${h+4}" text-anchor="end">${v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0,notation:v>99999?'compact':'standard'})}</text>`;
-  }).join('');
-  const labels=rows.map((s,i)=>i===0 || i===rows.length-1 || (i%Math.ceil(rows.length/5)===0 && x(rows.length-1)-x(i)>98)
-    ? `<text x="${x(i)}" y="173" text-anchor="${i===rows.length-1?'end':'middle'}">${pretty(when(s),false)}</text>` : '').join('');
-  const dots=rows.map((s,i)=>`<circle cx="${x(i)}" cy="${y(vals[i])}" r="${i===rows.length-1?5:3}" fill="#078472" stroke="white" stroke-width="1.6"><title>${pretty(when(s))} · ${money(s.report.assets)}</title></circle>`).join('');
-  return `<svg viewBox="0 0 624 186" role="img" aria-label="Balance by snapshot, ordered by date. Full values in History." font-size="13" fill="#597480">
-    <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24b797" stop-opacity=".27"/><stop offset="1" stop-color="#24b797" stop-opacity="0"/></linearGradient></defs>
-    ${grid}<path d="${path} L612 148 L78 148 Z" fill="url(#shade)"/>
-    <path d="${path}" stroke="#078472" stroke-width="3" fill="none" stroke-linejoin="round"/>${dots}${labels}</svg>`;
-}
 
-function summary(s){
-  const r=s.report;
-  const live=s.origin==='sync', saved=live?state.rows:state.rows.slice(0,state.idx+1);
-  return `<article class="panel hero"><div class="between wrap"><h2>Tracked assets</h2>
-  <button class="link" data-go="performance">View performance ${icon('arrow')}</button></div>
-  <div class="balance">${money(r.assets)}</div>
-  <div class="muted">${live?'Synced holdings · Chart shows saved history only':r.delta===null?'First recorded balance':`<span class="change ${r.delta<0?'neg':''}">${sign(r.delta)}</span> since ${pretty(when(state.rows[state.idx-1]))} · includes cash flows`}</div>
-  <div class="graph">${chart(saved)}</div>
-  <div class="totals"><div><small>Invested</small><strong>${money(r.invested)}</strong></div>
-  <div><small>Uninvested cash</small><strong>${money(r.cash)}</strong></div>
-  <div><small>Buying power¹</small><strong>${money(r.power)}</strong></div></div>
-  <div class="caption">¹ Buying power is excluded.${r.cashPartial?' Some cash balances are unknown.':''}</div></article>`;
+let accountKey='';
+const accountId=a=>JSON.stringify([a.name,a.type]);
+const groupId=s=>JSON.stringify(s.accounts.map(accountId).sort());
+function scoped(row){
+  if(!row||!accountKey)return row;
+  const i=row.accounts.findIndex(a=>accountId(a)===accountKey);
+  if(i<0)return null;
+  const view=row.accountViews[i];
+  return {...row,...view,scopeIndex:i,flow:view.interval.flow,accounts:[row.accounts[i]]};
+}
+function accountSwitch(){
+  const host=$('#account-switch');
+  const raw=active();
+  const accounts=new Map((raw?.accounts||[]).map(a=>[accountId(a),a]));
+  if(state.page==='history'||state.page==='performance'||accountKey)
+    for(const row of state.rows)for(const a of row.accounts)
+      if(!accounts.has(accountId(a))&&(state.page==='history'||state.page==='performance'||accountId(a)===accountKey))
+        accounts.set(accountId(a),a);
+  const keys=['',...accounts.keys()];
+  if(!accounts.has(accountKey))accountKey='';
+  host.hidden=!accounts.size;
+  const names=['All accounts',...[...accounts.values()].map(a=>a.name)];
+  host.innerHTML=`<div class="scope-tabs" role="group" aria-label="Portfolio account">
+    ${keys.map((k,i)=>`<button data-account-key="${i}" aria-pressed="${k===accountKey}">${e(names[i])}</button>`).join('')}</div>
+    <small>${accountKey?'Viewing one account':'Combined view'} · Snapshots save all accounts</small>`;
+  host.onclick=event=>{
+    const b=event.target.closest('[data-account-key]');
+    if(!b)return;
+    accountKey=keys[Number(b.dataset.accountKey)];
+    trend.holding='';
+    if(accountKey && !scoped(active())){
+      state.live=false;
+      state.idx=state.rows.findLastIndex(row=>scoped(row));
+    }
+    notify();draw();
+    $('[aria-pressed="true"]',host)?.focus({preventScroll:true});
+  };
 }
 function finn(s){
   const r=s.report;
@@ -168,7 +171,7 @@ function fullReview(s){
     <p class="caption">FINN uses local calculations and the values you supplied. Flags are for review only.</p>
     <div class="detail"><h3>What changed</h3>
     ${r.delta==null?'<p class="caption">Save another snapshot to compare balances.</p>':
-     `<p class="caption">Since ${pretty(when(state.rows[state.idx-1]))}, tracked assets changed by ${sign(r.delta)}. Net deposits &amp; withdrawals: ${s.flow==null?'unknown':sign(s.flow)}.</p>
+     `<p class="caption">Since ${pretty(when(state.rows[state.idx-1]))}, tracked assets changed by ${sign(r.delta)}. Net deposits &amp; withdrawals: ${s.interval.flow==null?'unknown':sign(s.interval.flow)}.</p>
       <p class="caption">${r.residual==null?'Insufficient information to reconcile the change.':'After removing external flows: '+sign(r.residual)+'.'} This is a balance comparison. No return is estimated.</p>`}</div>
     <div class="detail"><h3>Next check</h3><p>${e(r.action)}</p></div>
     ${r.issues.length>1?'<div class="detail"><h3>Other missing or dated inputs</h3><ul>'+r.issues.slice(1).map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></div>':''}
@@ -176,15 +179,17 @@ function fullReview(s){
     </article>${exposure(s)}</div><div class="stack">${coverage(s)}${accountList(s)}</div></div>`;
 }
 function history(){
-  return `<article class="panel"><h2>Saved snapshots</h2><p class="caption">Newest valuation first. Legacy exports use the original save date when valuation is unknown.</p>
-  ${columns(['Valuation','Type','Invested','Tracked assets','Change',''],state.rows.map((s,i)=>`<tr class="${state.idx===i?'chosen':''}">
+  return `<article class="panel"><h2>Saved snapshots</h2><p class="caption">Newest valuation first. Viewing and editing a snapshot keeps all its accounts together. Legacy exports use the original save date when valuation is unknown.</p>
+  ${columns(['Valuation','Type','Invested','Tracked assets','Change',''],state.rows.map((raw,i)=>{const s=scoped(raw);if(!s)return '';return `<tr class="${state.idx===i?'chosen':''}">
   <td><b>${pretty(when(s))}</b><div class="sub">#${s.id} · ${s.date?'Valued':'Saved'}</div></td>
   <td>${snapshotType(s)}</td><td>${money(s.report.invested)}</td>
   <td>${money(s.report.assets)}</td><td>${s.report.delta===null?'—':sign(s.report.delta)}</td>
-  <td><button data-open="${i}">View</button> ${state.demo?'':'<button data-edit="'+i+'">Edit</button>'}</td></tr>`).reverse().join(''))}</article>`;
+  <td><button data-open="${i}">View</button> ${state.demo?'':'<button data-edit="'+i+'">Edit</button>'}</td></tr>`;}).reverse().join(''))}</article>`;
 }
 function draw(){
-  const s=active(), page=state.page;
+  plotObserver?.disconnect();
+  accountSwitch();
+  const s=scoped(active()), page=state.page;
   if(state.sync) drawSyncBar();
   $('[data-act="scenario"]').disabled=!s;
   const titles={overview:'Portfolio overview',performance:'Performance',accounts:'Accounts',history:'History',finn:'FINN'};
@@ -193,12 +198,14 @@ function draw(){
   all('nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===page));
   $('#demo').hidden=!state.demo;
   $('#demo').innerHTML=state.demo?'<span><b>Example portfolio</b> · Fictional data, never saved</span><button data-act="exit">Exit example</button>':'';
-  $('#dateline').innerHTML=page==='performance'?'Market value from saved snapshots · USD':s?.origin==='sync' ? 'SnapTrade · '+s.accounts.length+' account'+(s.accounts.length===1?'':'s')+' · Latest sync' :
+  $('#dateline').innerHTML=page==='performance'?'Account history and changes · USD':s?.origin==='sync' ? 'SnapTrade · '+s.accounts.length+' account'+(s.accounts.length===1?'':'s')+' · Latest sync' :
   s ? `${s.date?'Valued':'Saved'} ${pretty(when(s))} · ${s.accounts.length} account${s.accounts.length===1?'':'s'}
   ${s.report.age>=14?'<span class="badge warn">Update due</span>':''}
   ${!state.demo&&page!=='history'?'<button class="link edit-current" data-edit="'+state.idx+'">Edit snapshot</button>':''}
   ${state.idx<state.rows.length-1?'<button class="link" data-act="latest">Return to latest</button>':''}` : 'Private, local portfolio tracking';
   if(page==='performance'){drawPerformance();return;}
+  if(page==='history'&&state.rows.length){$('#content').innerHTML=history();return;}
+  if(accountKey&&!s){$('#content').innerHTML='<p class="note">This account is missing from the selected record. Choose another account or open History.</p>';return;}
   if(page==='finn'&&!s){emptyFinn();return;}
   if(!s){
     if(page==='history'&&state.sync?.preview){
@@ -211,9 +218,10 @@ function draw(){
   }
   const source=s.origin==='sync'?'<p class="caption">Read-only SnapTrade data. Check broker timestamps in Sync settings.</p>':`<p class="caption">Saved ${e(s.saved)}${s.imported?' · Stored in SQLite '+e(s.imported)+' UTC':''}</p>`;
   if(page==='finn'){drawFinn(s,source);return;}
-  $('#content').innerHTML= page==='history'?history():page==='accounts'?accountList(s,true)+source:
-    `<div class="stack"><div class="grid">${summary(s)}${finn(s)}</div>
-    <div class="grid">${exposure(s)}<div class="stack">${accountList(s)}${coverage(s)}</div></div></div>`;
+  $('#content').innerHTML= page==='accounts'?accountList(s,true)+source:
+    `<div class="stack"><div class="grid"><div id="performance-card"></div><div class="stack">${finn(s)}${accountList(s)}</div></div>
+    <div class="grid">${exposure(s)}${coverage(s)}</div></div>`;
+  if(page==='overview')drawPerformance(true);
 }
 const amount = n => n==null?'':(n/100).toFixed(2);
 const helpText={
@@ -344,6 +352,7 @@ function editor(editing=null){
       (!editing.date?' Leave the valuation date blank if unknown.':'')
     : old?.origin==='sync'?syncDraftNote(old):old?'Copied from '+pretty(when(old))+'. Update all values before saving. Original records stay unchanged.':'';
   showDialog(editing?'Edit snapshot':'New snapshot',`
+    ${editing?'<p class="caption">This snapshot includes all listed accounts. Editing or deleting it clears separate cash flow notes for adjoining intervals.</p>':accountKey?'<p class="caption">This draft includes all accounts from the source, even while you’re viewing just one.</p>':''}
     ${banner?'<p class="note">'+banner+'</p>':''}
     <div class="fields snapshot-basics">${input('Valuation date','date',editing?editing.date:old?.origin==='sync'?old.date:today(),'','type="date" '+(editing&&!editing.date?'':'required ')+'max="'+today()+'"')}
       ${old?'<div class="draft-total"><small>Starting value</small><b>'+money(old.report.assets)+'</b></div>':''}</div>
@@ -351,7 +360,7 @@ function editor(editing=null){
     <div class="fields">
       ${input('Review above (%)','limit',old?.limit||'2','','required inputmode="decimal"')}
       ${input('Net deposits & withdrawals ($)','flow',amount(editing?.flow),'Unknown')}</div>
-    <p class="caption">Enter deposits minus withdrawals since your last snapshot. Exclude transfers between your own accounts.</p>
+    <p class="caption">Enter deposits minus withdrawals since your last snapshot. Exclude transfers between tracked accounts. After saving, use Review cash flows to record each account’s share.</p>
     </details>
     ${editing?'<label class="flow-confirm" hidden><input type="checkbox" name="confirmFlow"> I checked the flow for the current comparison dates.</label>':''}
     ${old?.origin==='sync'?'<details class="review-accounts"><summary>Review or change '+old.accounts.length+' synced account'+(old.accounts.length===1?'':'s')+'</summary>':''}
@@ -436,7 +445,7 @@ modal.addEventListener('change',async evt=>{
 });
 modal.addEventListener('submit',async evt=>{
   evt.preventDefault();
-  if(modal.classList.contains('calculator')) return;
+  if(modal.classList.contains('calculator')||modal.classList.contains('flows')) return;
   const button=$('button[type="submit"]',modal);
   if(button.disabled) return;
   button.disabled=true;
@@ -465,8 +474,9 @@ document.addEventListener('click',async evt=>{
       state.page='overview';draw();window.scrollTo(0,0);
     }
     if(act==='new') editor();
+    if(act==='flows') flowEditor();
     if(edit!==undefined&&!state.demo) editor(state.rows[Number(edit)]);
-    if(act==='scenario'&&active()) openCalculator(active());
+    if(act==='scenario'&&scoped(active())) openCalculator(scoped(active()));
     if(act==='delete'&&modal.editing){
       const s=modal.editing;
       $('#delete-info').textContent='Snapshot #'+s.id+' · '+pretty(when(s))+' · '+money(s.report.assets)+' tracked'+

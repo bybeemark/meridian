@@ -13,6 +13,7 @@ from pathlib import Path
 from .history import Conflict, change_snapshot, connect, ingest_csv, insert, selected, timeline
 from .review import manual, review
 from .scenarios import simulate
+from .progress import reports, save_flows, select_account
 from . import broker, finn, language, sync, ledger, research
 
 
@@ -49,10 +50,6 @@ def demo():
         row.update(id=i+1, origin="demo", saved=day+"T00:00:00+00:00", imported=None)
         rows.append(row)
     return rows
-
-
-def reports(rows):
-    return [dict(**row, report=review(row, rows[i-1] if i else None)) for i, row in enumerate(rows)]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -112,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
                     if self.path == "/api/sync":
                         return self.send(200, sync.latest(db))
                     rows = timeline(db)
-                return self.send(200, {"rows": reports(rows), "token": self.server.token,
+                    return self.send(200, {"rows": reports(rows, db), "token": self.server.token,
                                        "sectorGroups": sync.SECTOR_GROUPS})
             except sqlite3.Error:
                 return self.send(503, {"error": "Could not load history. Close other database sessions and retry."})
@@ -160,6 +157,9 @@ class Handler(BaseHTTPRequestHandler):
                 with closing(connect(self.server.db_path, False)) as db:
                     return self.send(200, sync.latest(db))
             with closing(connect(self.server.db_path, False)) as db:
+                if self.command == "POST" and self.path == "/api/flows":
+                    save_flows(db, data.get("edits"))
+                    return self.send(200, {"saved": True})
                 if self.command in ("PUT", "DELETE"):
                     match = re.fullmatch(r"/api/snapshots/([1-9][0-9]{0,18})", self.path)
                     if not match:
@@ -177,7 +177,8 @@ class Handler(BaseHTTPRequestHandler):
                         rows = [latest] if latest else []
                     else:
                         rows = timeline(db)
-                    snapshot = selected(rows, data.get("id"), data.get("version"))
+                    snapshot = select_account(selected(rows, data.get("id"), data.get("version")),
+                                              data.get("scopeIndex"))
                     if self.path == "/api/finn":
                         # The question uses this exact version. Release the lock before model I/O.
                         db.rollback()
